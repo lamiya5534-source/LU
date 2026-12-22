@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
+<meta name="theme-color" content="#21463A">
+<meta name="description" content="Личный бюджет: доходы, расходы, лимиты и цели">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<title>Личный бюджет</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= LOADING ================= -->
+<div id="screen-loading" class="screen center-screen">
+  <div class="spinner"></div>
+</div>
+
+<!-- ================= AUTH ================= -->
+<div id="screen-auth" class="screen center-screen hidden">
+  <div class="auth-card">
+    <div class="auth-logo">₽</div>
+    <h1>Личный бюджет</h1>
+    <p class="muted">Доходы, расходы, лимиты на месяц и цели на год.<br>Ваши данные доступны с любого устройства.</p>
+
+    <div class="auth-title">Вход и регистрация</div>
+
+    <button class="provider-btn" data-provider="google">
+      <svg class="provider-icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <span>Войти через <b>Google</b> <small>(Gmail)</small></span>
+    </button>
+
+    <button class="provider-btn" data-provider="yandex">
+      <svg class="provider-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#FC3F1D"/><text x="24" y="33" text-anchor="middle" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#fff">Я</text></svg>
+      <span>Войти через <b>Яндекс</b></span>
+    </button>
+
+    <button class="provider-btn" data-provider="mailru">
+      <svg class="provider-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#005FF9"/><text x="24" y="32.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="27" font-weight="700" fill="#FF9E00">@</text></svg>
+      <span>Войти через <b>Mail.ru</b></span>
+    </button>
+
+    <form id="email-link-form" class="email-link hidden">
+      <label id="email-link-label">Почта</label>
+      <input type="email" id="email-link-input" autocomplete="email" inputmode="email" required>
+      <button type="submit" class="btn primary wide">Получить ссылку для входа</button>
+      <p class="hint">Пришлём письмо со ссылкой. Нажмите на неё — и вы в приложении. Пароль не нужен.</p>
+    </form>
+
+    <div id="auth-msg" class="auth-msg hidden"></div>
+
+    <p class="hint small">При первом входе учётная запись создаётся автоматически.<br>Принимаются только адреса Gmail, Яндекс и Mail.ru.</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="screen-app" class="screen hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">₽</div><div><div class="brand-name">Личный бюджет</div><div class="brand-user" id="side-user"></div></div></div>
+    <nav class="side-nav" id="side-nav"></nav>
+    <button class="btn primary wide" data-action="add-op">+ Операция</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="page-title">Обзор</h2>
+      <div class="topbar-right">
+        <span id="sync-state" class="sync" title="Синхронизация"></span>
+        <button class="btn primary desktop-only" data-action="add-op">+ Операция</button>
+      </div>
+    </header>
+    <div id="page" class="page"></div>
+  </main>
+
+  <nav class="bottom-nav" id="bottom-nav"></nav>
+  <button class="fab mobile-only" data-action="add-op" aria-label="Добавить операцию">+</button>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" data-action="close-modal"></div>
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 id="modal-title"></h3><button class="icon-btn" data-action="close-modal" aria-label="Закрыть">✕</button></div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Вход только с подтверждённой почтой Gmail, Яндекс или Mail.ru
+    function allowedEmail() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower().matches(
+             '.*@(gmail[.]com|googlemail[.]com|yandex[.](ru|com|by|kz|ua)|ya[.]ru|mail[.]ru|bk[.]ru|list[.]ru|inbox[.]ru|internet[.]ru)$');
+    }
+
+    // Каждый пользователь видит и меняет только свои данные
+    match /users/{uid}/{document=**} {
+      allow read, write: if allowedEmail() && request.auth.uid == uid;
+    }
+  }
+}
